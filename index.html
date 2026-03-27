@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Museo Virtual de Animales</title>
+  <meta name="description" content="Un museo virtual de animales interactivo en WebXR para Meta Horizon OS">
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v7.4.0/dist/aframe-extras.min.js"></script>
+  <style>
+    body { margin: 0; background: #000; font-family: 'Segoe UI', sans-serif; }
+    #ui-overlay {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.7); color: #fff; padding: 10px 24px;
+      border-radius: 30px; font-size: 14px; pointer-events: none; z-index: 999;
+      border: 1px solid rgba(255,200,100,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div id="ui-overlay">🦁 Museo Virtual de Animales — Mira un animal para conocerlo</div>
+
+  <a-scene
+    webxr="optionalFeatures: hand-tracking, bounded-floor, local-floor"
+    renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true"
+    shadow="type: pcfsoft"
+    background="color: #0a0a1a"
+    vr-mode-ui="enterVRButton: #vr-btn">
+
+    <!-- ASSETS -->
+    <a-assets>
+      <a-mixin id="column"
+        geometry="primitive: cylinder; radius: 0.3; height: 5"
+        material="color: #c8a96e; roughness: 0.5; metalness: 0.2"
+        shadow="cast: true"></a-mixin>
+      <a-mixin id="panel-text"
+        text="width: 2.8; wrapCount: 32; color: #fff; align: center"></a-mixin>
+    </a-assets>
+
+    <!-- ===== ENVIRONMENT ===== -->
+    <!-- Sky gradient -->
+    <a-sky color="#0a0520"></a-sky>
+
+    <!-- Stars -->
+    <a-entity id="stars">
+      <a-entity particle-system="preset: stars; particleCount: 500; color: #ffffff; size: 0.5"></a-entity>
+    </a-entity>
+
+    <!-- Floor – marble look -->
+    <a-plane
+      rotation="-90 0 0" width="80" height="80"
+      material="color:#1a1240; roughness:0.2; metalness:0.4"
+      shadow="receive:true">
+    </a-plane>
+    <!-- Floor grid lines -->
+    <a-entity id="floor-deco">
+      <a-plane rotation="-90 0 0" width="80" height="80"
+        material="src: https://cdn.aframe.io/a-painter/images/sky.jpg; repeat: 20 20; transparent: true; opacity: 0.07; color: #8860ff">
+      </a-plane>
+    </a-entity>
+
+    <!-- Ceiling dome -->
+    <a-sphere position="0 25 0" radius="30"
+      material="color:#0d0828; side:back; roughness:1" segments-height="10" segments-width="20">
+    </a-sphere>
+
+    <!-- Columns along hall -->
+    <a-entity mixin="column" position="-8 2.5 -5"></a-entity>
+    <a-entity mixin="column" position="8 2.5 -5"></a-entity>
+    <a-entity mixin="column" position="-8 2.5 -15"></a-entity>
+    <a-entity mixin="column" position="8 2.5 -15"></a-entity>
+    <a-entity mixin="column" position="-8 2.5 -25"></a-entity>
+    <a-entity mixin="column" position="8 2.5 -25"></a-entity>
+    <a-entity mixin="column" position="-8 2.5 5"></a-entity>
+    <a-entity mixin="column" position="8 2.5 5"></a-entity>
+
+    <!-- Museum entrance sign -->
+    <a-entity position="0 5 10">
+      <a-box width="12" height="2" depth="0.3"
+        material="color:#1a0a40; metalness:0.6; roughness:0.3"
+        shadow="cast:true"></a-box>
+      <a-text value="MUSEO VIRTUAL DE ANIMALES" align="center" color="#ffd700"
+        width="10" position="0 0 0.2" font="exo2bold"></a-text>
+    </a-entity>
+
+    <!-- Ambient & lights -->
+    <a-light type="ambient" color="#221155" intensity="0.8"></a-light>
+    <a-light type="directional" color="#8860ff" intensity="0.5" position="0 10 0" cast-shadow="true"></a-light>
+
+    <!-- ===== ANIMALS ===== -->
+
+    <!-- 1. LION -->
+    <a-entity id="exhibit-lion" position="-12 0 -5">
+      <a-cylinder radius="2.5" height="0.15" color="#3d2260" roughness="0.4" shadow="receive:true"></a-cylinder>
+      <a-light type="spot" color="#ffaa00" intensity="1.5" position="0 6 0" target="#lion-body" angle="30"></a-light>
+      <a-entity id="lion-body"
+        animation="property: position; from: 0 1.4 0; to: 0 1.6 0; dur: 1800; dir: alternate; loop: true; easing: easeInOutSine"
+        class="animal" data-animal="lion">
+        <!-- Body -->
+        <a-box width="1.2" height="0.9" depth="1.8" color="#c8842a" roughness="0.8" position="0 0 0" shadow="cast:true"></a-box>
+        <!-- Head -->
+        <a-sphere radius="0.5" color="#c8842a" position="0 0.45 0.9" roughness="0.8" shadow="cast:true"
+          animation="property: rotation; from: 0 -15 0; to: 0 15 0; dur: 2200; dir: alternate; loop: true; easing: easeInOutSine">
+          <!-- Mane -->
+          <a-torus-knot radius="0.48" radius-tubular="0.12" color="#7a3a00" roughness="1" segments-tubular="30"></a-torus-knot>
+          <!-- Eyes -->
+          <a-sphere radius="0.07" color="#ffe066" position="0.18 0.1 0.44"></a-sphere>
+          <a-sphere radius="0.07" color="#ffe066" position="-0.18 0.1 0.44"></a-sphere>
+          <!-- Nose -->
+          <a-sphere radius="0.08" color="#e07050" position="0 -0.08 0.48"></a-sphere>
+        </a-sphere>
+        <!-- Legs -->
+        <a-cylinder radius="0.15" height="0.7" color="#b87020" position="0.4 -0.7 0.5" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.15" height="0.7" color="#b87020" position="-0.4 -0.7 0.5" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.15" height="0.7" color="#b87020" position="0.4 -0.7 -0.5" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.15" height="0.7" color="#b87020" position="-0.4 -0.7 -0.5" shadow="cast:true"></a-cylinder>
+        <!-- Tail -->
+        <a-torus arc="120" radius="0.6" radius-tubular="0.06" color="#7a3a00" position="0 -0.1 -1.1"
+          rotation="90 0 0"
+          animation="property: rotation; from: 90 0 -20; to: 90 0 20; dur: 1200; dir: alternate; loop: true"></a-torus>
+        <!-- Invisible hitbox for interaction -->
+        <a-box width="2" height="2.5" depth="2.5" visible="false" class="clickable" id="lion-hit"
+          event-set__enter="_event: mouseenter; _target: #info-lion; visible: true"
+          event-set__leave="_event: mouseleave; _target: #info-lion; visible: false"></a-box>
+      </a-entity>
+      <!-- Info panel -->
+      <a-entity id="info-lion" visible="false" position="0 4 0">
+        <a-plane width="4" height="3" color="#1a0a40" opacity="0.95" roughness="1"></a-plane>
+        <a-text value="🦁 LEÓN\n\nPanthera leo\n\n• El macho más pesado conocido\n  llegó a 272 kg\n• Viven en grupos llamados manadas\n• Únicos felinos sociales del mundo\n• Hábitat: Sabanas africanas\n• Estado: Vulnerable (UICN)" align="center" color="#ffd700" width="3.6" position="0 0 0.05" wrap-count="30"></a-text>
+      </a-entity>
+      <a-text value="🦁 León" align="center" color="#ffd700" width="3" position="0 0.3 2.5"></a-text>
+    </a-entity>
+
+    <!-- 2. ELEPHANT -->
+    <a-entity id="exhibit-elephant" position="12 0 -5">
+      <a-cylinder radius="2.5" height="0.15" color="#3d2260" roughness="0.4" shadow="receive:true"></a-cylinder>
+      <a-light type="spot" color="#aaddff" intensity="1.5" position="0 6 0" angle="30"></a-light>
+      <a-entity id="elephant-body" position="0 1.6 0"
+        animation="property: rotation; from: 0 -5 0; to: 0 5 0; dur: 3000; dir: alternate; loop: true; easing: easeInOutSine">
+        <a-box width="2" height="1.4" depth="2.8" color="#778899" roughness="0.9" shadow="cast:true"></a-box>
+        <!-- Head -->
+        <a-sphere radius="0.75" color="#778899" position="0 0.5 1.5" shadow="cast:true"></a-sphere>
+        <!-- Trunk -->
+        <a-cylinder radius="0.18" height="1.5" color="#778899" position="0 -0.3 2.1" rotation="-60 0 0"
+          animation="property: rotation; from: -60 0 -15; to: -60 0 15; dur: 2000; dir: alternate; loop: true"></a-cylinder>
+        <!-- Ears -->
+        <a-sphere radius="0.6" scale-x="0.3" color="#667788" position="0.9 0.5 1.4" scale="0.3 0.8 0.8" shadow="cast:true"></a-sphere>
+        <a-sphere radius="0.6" color="#667788" position="-0.9 0.5 1.4" scale="0.3 0.8 0.8" shadow="cast:true"></a-sphere>
+        <!-- Legs -->
+        <a-cylinder radius="0.3" height="1" color="#667788" position="0.6 -1.1 0.8" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.3" height="1" color="#667788" position="-0.6 -1.1 0.8" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.3" height="1" color="#667788" position="0.6 -1.1 -0.8" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.3" height="1" color="#667788" position="-0.6 -1.1 -0.8" shadow="cast:true"></a-cylinder>
+        <!-- Tusks -->
+        <a-cone radius-bottom="0.08" radius-top="0.02" height="0.9" color="#ffffcc" position="0.25 0.1 2.1" rotation="-70 10 0"></a-cone>
+        <a-cone radius-bottom="0.08" radius-top="0.02" height="0.9" color="#ffffcc" position="-0.25 0.1 2.1" rotation="-70 -10 0"></a-cone>
+        <!-- Hitbox -->
+        <a-box width="2.5" height="3" depth="3.5" visible="false" class="clickable"
+          event-set__enter="_event: mouseenter; _target: #info-elephant; visible: true"
+          event-set__leave="_event: mouseleave; _target: #info-elephant; visible: false"></a-box>
+      </a-entity>
+      <a-entity id="info-elephant" visible="false" position="0 4.5 0">
+        <a-plane width="4" height="3" color="#1a0a40" opacity="0.95" roughness="1"></a-plane>
+        <a-text value="🐘 ELEFANTE\n\nLoxodonta africana\n\n• El animal terrestre más grande\n• Memoria excepcional y alta inteligencia\n• Usan la trompa para oler y agarre\n• Hábitat: Sabanas y bosques África\n• Estado: Vulnerable (UICN)" align="center" color="#aaddff" width="3.6" position="0 0 0.05" wrap-count="30"></a-text>
+      </a-entity>
+      <a-text value="🐘 Elefante" align="center" color="#aaddff" width="3" position="0 0.3 2.5"></a-text>
+    </a-entity>
+
+    <!-- 3. SHARK -->
+    <a-entity id="exhibit-shark" position="-12 0 -15">
+      <a-cylinder radius="2.5" height="0.15" color="#3d2260" roughness="0.4" shadow="receive:true"></a-cylinder>
+      <a-light type="spot" color="#00ccff" intensity="1.5" position="0 6 0" angle="30"></a-light>
+      <a-entity id="shark-body" position="0 2 0"
+        animation__orbit="property: position; from: -1.5 2 0; to: 1.5 2 0; dur: 3000; dir: alternate; loop: true; easing: easeInOutSine"
+        animation__tilt="property: rotation; from: 0 -30 5; to: 0 30 -5; dur: 3000; dir: alternate; loop: true; easing: easeInOutSine">
+        <!-- Body -->
+        <a-cone radius-bottom="0.5" radius-top="0.05" height="2.5" color="#4477aa" rotation="90 0 0" shadow="cast:true"></a-cone>
+        <a-sphere radius="0.5" color="#4477aa" position="0 0 -0.85" shadow="cast:true"></a-sphere>
+        <!-- Fin -->
+        <a-cone radius-bottom="0.05" radius-top="0" height="0.7" color="#335588" position="0 0.55 -0.4" rotation="0 0 0"></a-cone>
+        <!-- Pectoral fins -->
+        <a-box width="0.9" height="0.08" depth="0.4" color="#335588" position="0.6 -0.1 -0.3" rotation="0 30 -20"></a-box>
+        <a-box width="0.9" height="0.08" depth="0.4" color="#335588" position="-0.6 -0.1 -0.3" rotation="0 -30 20"></a-box>
+        <!-- Tail -->
+        <a-box width="0.08" height="0.7" depth="0.4" color="#335588" position="0 0 1.3" rotation="0 0 30"></a-box>
+        <a-box width="0.08" height="0.45" depth="0.35" color="#335588" position="0 -0.35 1.3" rotation="0 0 -15"></a-box>
+        <!-- Hitbox -->
+        <a-box width="1.5" height="1.5" depth="3" visible="false" class="clickable"
+          event-set__enter="_event: mouseenter; _target: #info-shark; visible: true"
+          event-set__leave="_event: mouseleave; _target: #info-shark; visible: false"></a-box>
+      </a-entity>
+      <a-entity id="info-shark" visible="false" position="0 4.5 0">
+        <a-plane width="4" height="3" color="#1a0a40" opacity="0.95" roughness="1"></a-plane>
+        <a-text value="🦈 TIBURÓN BLANCO\n\nCarcharodon carcharias\n\n• Puede detectar 1 gota de sangre\n  en 100 litros de agua\n• Tiene hasta 300 dientes en filas\n• Existen hace 450 millones de años\n• Hábitat: Océanos de todo el mundo\n• Estado: Vulnerable (UICN)" align="center" color="#00ccff" width="3.6" position="0 0 0.05" wrap-count="30"></a-text>
+      </a-entity>
+      <a-text value="🦈 Tiburón" align="center" color="#00ccff" width="3" position="0 0.3 2.5"></a-text>
+    </a-entity>
+
+    <!-- 4. BUTTERFLY -->
+    <a-entity id="exhibit-butterfly" position="12 0 -15">
+      <a-cylinder radius="2.5" height="0.15" color="#3d2260" roughness="0.4" shadow="receive:true"></a-cylinder>
+      <a-light type="spot" color="#ff88ff" intensity="1.5" position="0 6 0" angle="30"></a-light>
+      <a-entity id="butterfly-body" position="0 2.5 0"
+        animation__bob="property: position; from: 0 2.5 0; to: 0 3 0; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"
+        animation__spin="property: rotation; from: 0 -20 0; to: 0 20 0; dur: 4000; dir: alternate; loop: true">
+        <!-- Body -->
+        <a-cylinder radius="0.08" height="0.9" color="#441144" rotation="0 0 0"></a-cylinder>
+        <!-- Upper wings -->
+        <a-box width="1.4" height="1.1" depth="0.05" color="#ff44cc" position="0.75 0.2 0"
+          rotation="0 0 15"
+          animation="property: rotation; from: 0 20 15; to: 0 -20 15; dur: 300; dir: alternate; loop: true"></a-box>
+        <a-box width="1.4" height="1.1" depth="0.05" color="#ff44cc" position="-0.75 0.2 0"
+          rotation="0 0 -15"
+          animation="property: rotation; from: 0 -20 -15; to: 0 20 -15; dur: 300; dir: alternate; loop: true"></a-box>
+        <!-- Lower wings -->
+        <a-box width="1" height="0.7" depth="0.05" color="#ff88ff" position="0.6 -0.3 0" rotation="0 0 25"
+          animation="property: rotation; from: 0 20 25; to: 0 -20 25; dur: 300; dir: alternate; loop: true"></a-box>
+        <a-box width="1" height="0.7" depth="0.05" color="#ff88ff" position="-0.6 -0.3 0" rotation="0 0 -25"
+          animation="property: rotation; from: 0 -20 -25; to: 0 20 -25; dur: 300; dir: alternate; loop: true"></a-box>
+        <!-- Antennae -->
+        <a-cylinder radius="0.03" height="0.6" color="#441144" position="0.1 0.7 0" rotation="0 0 -20"></a-cylinder>
+        <a-cylinder radius="0.03" height="0.6" color="#441144" position="-0.1 0.7 0" rotation="0 0 20"></a-cylinder>
+        <a-sphere radius="0.07" color="#ff44cc" position="0.3 1.2 0"></a-sphere>
+        <a-sphere radius="0.07" color="#ff44cc" position="-0.3 1.2 0"></a-sphere>
+        <!-- Hitbox -->
+        <a-box width="3" height="2.5" depth="0.5" visible="false" class="clickable"
+          event-set__enter="_event: mouseenter; _target: #info-butterfly; visible: true"
+          event-set__leave="_event: mouseleave; _target: #info-butterfly; visible: false"></a-box>
+      </a-entity>
+      <a-entity id="info-butterfly" visible="false" position="0 5 0">
+        <a-plane width="4" height="3" color="#1a0a40" opacity="0.95" roughness="1"></a-plane>
+        <a-text value="🦋 MARIPOSA MONARCA\n\nDanaus plexippus\n\n• Migra hasta 4.500 km cada año\n• Los colores avisan que es tóxica\n• Vive solo 2-6 semanas de adulta\n• Hábitat: América del Norte/Central\n• Estado: En peligro (UICN)" align="center" color="#ff88ff" width="3.6" position="0 0 0.05" wrap-count="30"></a-text>
+      </a-entity>
+      <a-text value="🦋 Mariposa" align="center" color="#ff88ff" width="3" position="0 0.3 2.5"></a-text>
+    </a-entity>
+
+    <!-- 5. EAGLE -->
+    <a-entity id="exhibit-eagle" position="-12 0 -25">
+      <a-cylinder radius="2.5" height="0.15" color="#3d2260" roughness="0.4" shadow="receive:true"></a-cylinder>
+      <a-light type="spot" color="#ffdd88" intensity="1.5" position="0 6 0" angle="30"></a-light>
+      <a-entity id="eagle-body" position="0 3 0"
+        animation__orbit="property: rotation; from: 0 0 0; to: 0 360 0; dur: 8000; loop: true; easing: linear">
+        <a-entity position="1.5 0 0">
+          <!-- Body -->
+          <a-box width="0.5" height="0.35" depth="0.9" color="#4a3010" shadow="cast:true"></a-box>
+          <!-- Head -->
+          <a-sphere radius="0.22" color="#eeeecc" position="0 0.2 0.5" shadow="cast:true">
+            <a-cone radius-bottom="0.08" radius-top="0.02" height="0.2" color="#ffaa00" position="0 -0.08 0.2" rotation="80 0 0"></a-cone>
+          </a-sphere>
+          <!-- Wings spread -->
+          <a-box width="2.5" height="0.08" depth="0.6" color="#3a2000" position="0 0 -0.1" shadow="cast:true"
+            animation="property: rotation; from: 0 0 -15; to: 0 0 15; dur: 600; dir: alternate; loop: true"></a-box>
+          <!-- Tail -->
+          <a-box width="0.4" height="0.08" depth="0.5" color="#4a3010" position="0 -0.1 -0.55" rotation="-20 0 0"></a-box>
+          <!-- Hitbox -->
+          <a-box width="3" height="1" depth="1.5" visible="false" class="clickable"
+            event-set__enter="_event: mouseenter; _target: #info-eagle; visible: true"
+            event-set__leave="_event: mouseleave; _target: #info-eagle; visible: false"></a-box>
+        </a-entity>
+      </a-entity>
+      <a-entity id="info-eagle" visible="false" position="0 5.5 0">
+        <a-plane width="4" height="3" color="#1a0a40" opacity="0.95" roughness="1"></a-plane>
+        <a-text value="🦅 ÁGUILA REAL\n\nAquila chrysaetos\n\n• Vuela a 240 km/h en picado\n• Vista 8 veces más aguda que humanos\n• Puede cargar presas de 5 kg\n• Hábitat: Montañas de todo el mundo\n• Estado: Preocupación menor (UICN)" align="center" color="#ffdd88" width="3.6" position="0 0 0.05" wrap-count="30"></a-text>
+      </a-entity>
+      <a-text value="🦅 Águila Real" align="center" color="#ffdd88" width="3" position="0 0.3 2.5"></a-text>
+    </a-entity>
+
+    <!-- 6. CROCODILE -->
+    <a-entity id="exhibit-croc" position="12 0 -25">
+      <a-cylinder radius="2.5" height="0.15" color="#3d2260" roughness="0.4" shadow="receive:true"></a-cylinder>
+      <a-light type="spot" color="#88ff88" intensity="1.5" position="0 6 0" angle="30"></a-light>
+      <a-entity id="croc-body" position="0 0.35 0"
+        animation="property: rotation; from: 0 -20 0; to: 0 20 0; dur: 4000; dir: alternate; loop: true; easing: easeInOutSine">
+        <!-- Body -->
+        <a-box width="0.9" height="0.4" depth="3" color="#2d6630" roughness="0.9" shadow="cast:true"></a-box>
+        <!-- Tail -->
+        <a-cone radius-bottom="0.35" radius-top="0.05" height="1.5" color="#2d6630" position="0 0 2.25" rotation="-90 0 0" shadow="cast:true"></a-cone>
+        <!-- Head -->
+        <a-box width="0.8" height="0.25" depth="1.2" color="#2d6630" position="0 0.1 -2.1" shadow="cast:true"></a-box>
+        <!-- Upper jaw -->
+        <a-box width="0.75" height="0.12" depth="1.1" color="#2a5e2a" position="0 0.22 -2.1"
+          animation="property: rotation; from: 0 0 5; to: 0 0 -5; dur: 1500; dir: alternate; loop: true"></a-box>
+        <!-- Eyes -->
+        <a-sphere radius="0.09" color="#aaff00" position="0.28 0.35 -1.7"></a-sphere>
+        <a-sphere radius="0.09" color="#aaff00" position="-0.28 0.35 -1.7"></a-sphere>
+        <!-- Legs -->
+        <a-cylinder radius="0.12" height="0.5" color="#1e5520" position="0.6 -0.35 -0.9" rotation="0 0 30" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.12" height="0.5" color="#1e5520" position="-0.6 -0.35 -0.9" rotation="0 0 -30" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.12" height="0.5" color="#1e5520" position="0.6 -0.35 0.9" rotation="0 0 30" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.12" height="0.5" color="#1e5520" position="-0.6 -0.35 0.9" rotation="0 0 -30" shadow="cast:true"></a-cylinder>
+        <!-- Hitbox -->
+        <a-box width="1.5" height="1" depth="4.5" visible="false" class="clickable"
+          event-set__enter="_event: mouseenter; _target: #info-croc; visible: true"
+          event-set__leave="_event: mouseleave; _target: #info-croc; visible: false"></a-box>
+      </a-entity>
+      <a-entity id="info-croc" visible="false" position="0 4 0">
+        <a-plane width="4" height="3" color="#1a0a40" opacity="0.95" roughness="1"></a-plane>
+        <a-text value="🐊 COCODRILO DEL NILO\n\nCrocodylus niloticus\n\n• Existe hace más de 200 millones de años\n• Mordida de 5.000 N de fuerza\n• Permanece bajo el agua 1 hora\n• Hábitat: Ríos y lagos de África\n• Estado: Preocupación menor (UICN)" align="center" color="#88ff88" width="3.6" position="0 0 0.05" wrap-count="30"></a-text>
+      </a-entity>
+      <a-text value="🐊 Cocodrilo" align="center" color="#88ff88" width="3" position="0 0.3 2.5"></a-text>
+    </a-entity>
+
+    <!-- 7. DOLPHIN -->
+    <a-entity id="exhibit-dolphin" position="-12 0 -35">
+      <a-cylinder radius="2.5" height="0.15" color="#3d2260" roughness="0.4" shadow="receive:true"></a-cylinder>
+      <a-light type="spot" color="#44ddff" intensity="1.5" position="0 6 0" angle="30"></a-light>
+      <a-entity id="dolphin-body"
+        animation__jump="property: position; from: -1 1 0; to: 1 3.5 0; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"
+        animation__rotate="property: rotation; from: 0 0 30; to: 0 0 -30; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine">
+        <!-- Body -->
+        <a-sphere radius="0.35" scale="1 0.7 2.2" color="#4488bb" shadow="cast:true"></a-sphere>
+        <!-- Snout -->
+        <a-cone radius-bottom="0.15" radius-top="0.05" height="0.6" color="#4488bb" position="0 0 1.05" rotation="90 0 0" shadow="cast:true"></a-cone>
+        <!-- Dorsal fin -->
+        <a-cone radius-bottom="0.08" radius-top="0.01" height="0.5" color="#336699" position="0 0.42 0" rotation="0 0 15"></a-cone>
+        <!-- Tail -->
+        <a-box width="0.7" height="0.08" depth="0.35" color="#336699" position="0 0 -0.8" rotation="0 0 0"></a-box>
+        <!-- Eye -->
+        <a-sphere radius="0.06" color="#222" position="0.26 0.12 0.55"></a-sphere>
+        <!-- Pectoral fins -->
+        <a-box width="0.5" height="0.07" depth="0.3" color="#336699" position="0.4 -0.1 0.3" rotation="0 -20 20"></a-box>
+        <a-box width="0.5" height="0.07" depth="0.3" color="#336699" position="-0.4 -0.1 0.3" rotation="0 20 -20"></a-box>
+        <!-- Hitbox -->
+        <a-box width="1.2" height="1.5" depth="2.5" visible="false" class="clickable"
+          event-set__enter="_event: mouseenter; _target: #info-dolphin; visible: true"
+          event-set__leave="_event: mouseleave; _target: #info-dolphin; visible: false"></a-box>
+      </a-entity>
+      <a-entity id="info-dolphin" visible="false" position="0 5.5 0">
+        <a-plane width="4" height="3" color="#1a0a40" opacity="0.95" roughness="1"></a-plane>
+        <a-text value="🐬 DELFÍN MULAR\n\nTursiops truncatus\n\n• Inteligencia comparable a primates\n• Se comunican con sonidos únicos\n• Duermen con un hemisferio cerebral\n• Hábitat: Océanos cálidos mundiales\n• Estado: Preocupación menor (UICN)" align="center" color="#44ddff" width="3.6" position="0 0 0.05" wrap-count="30"></a-text>
+      </a-entity>
+      <a-text value="🐬 Delfín" align="center" color="#44ddff" width="3" position="0 0.3 2.5"></a-text>
+    </a-entity>
+
+    <!-- 8. GIRAFFE -->
+    <a-entity id="exhibit-giraffe" position="12 0 -35">
+      <a-cylinder radius="2.5" height="0.15" color="#3d2260" roughness="0.4" shadow="receive:true"></a-cylinder>
+      <a-light type="spot" color="#ffcc44" intensity="1.5" position="0 6 0" angle="30"></a-light>
+      <a-entity id="giraffe-body" position="0 0 0"
+        animation="property: rotation; from: 0 -10 0; to: 0 10 0; dur: 3500; dir: alternate; loop: true; easing: easeInOutSine">
+        <!-- Body -->
+        <a-box width="1.1" height="1.2" depth="1.8" color="#d4841a" position="0 2 0" shadow="cast:true">
+          <!-- Body pattern spots -->
+        </a-box>
+        <!-- Neck -->
+        <a-cylinder radius="0.22" height="2.8" color="#c87a10" position="0 3.8 0.4" shadow="cast:true"
+          animation="property: rotation; from: -5 0 -3; to: 5 0 3; dur: 2500; dir: alternate; loop: true"></a-cylinder>
+        <!-- Head -->
+        <a-box width="0.5" height="0.45" depth="0.7" color="#d4841a" position="0 5.4 0.6" shadow="cast:true"></a-box>
+        <!-- Horns (ossicones) -->
+        <a-cylinder radius="0.06" height="0.35" color="#5a3500" position="0.15 5.8 0.5" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.06" height="0.35" color="#5a3500" position="-0.15 5.8 0.5" shadow="cast:true"></a-cylinder>
+        <!-- Eyes -->
+        <a-sphere radius="0.07" color="#3a1a00" position="0.22 5.52 0.92"></a-sphere>
+        <a-sphere radius="0.07" color="#3a1a00" position="-0.22 5.52 0.92"></a-sphere>
+        <!-- Legs -->
+        <a-cylinder radius="0.16" height="2" color="#b86e08" position="0.4 0.8 0.5" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.16" height="2" color="#b86e08" position="-0.4 0.8 0.5" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.16" height="2" color="#b86e08" position="0.4 0.8 -0.5" shadow="cast:true"></a-cylinder>
+        <a-cylinder radius="0.16" height="2" color="#b86e08" position="-0.4 0.8 -0.5" shadow="cast:true"></a-cylinder>
+        <!-- Hooves -->
+        <a-box width="0.28" height="0.2" depth="0.28" color="#222" position="0.4 -0.2 0.5"></a-box>
+        <a-box width="0.28" height="0.2" depth="0.28" color="#222" position="-0.4 -0.2 0.5"></a-box>
+        <a-box width="0.28" height="0.2" depth="0.28" color="#222" position="0.4 -0.2 -0.5"></a-box>
+        <a-box width="0.28" height="0.2" depth="0.28" color="#222" position="-0.4 -0.2 -0.5"></a-box>
+        <!-- Spots pattern boxes -->
+        <a-box width="0.25" height="0.25" depth="0.05" color="#7a3e00" position="0.2 2.2 0.92" rotation="0 0 15"></a-box>
+        <a-box width="0.2" height="0.2" depth="0.05" color="#7a3e00" position="-0.2 1.7 0.92" rotation="0 0 -10"></a-box>
+        <a-box width="0.18" height="0.18" depth="0.05" color="#7a3e00" position="0.1 2.5 0.92" rotation="0 0 5"></a-box>
+        <!-- Hitbox -->
+        <a-box width="1.5" height="6.5" depth="2.5" visible="false" class="clickable"
+          event-set__enter="_event: mouseenter; _target: #info-giraffe; visible: true"
+          event-set__leave="_event: mouseleave; _target: #info-giraffe; visible: false"></a-box>
+      </a-entity>
+      <a-entity id="info-giraffe" visible="false" position="0 7.5 0">
+        <a-plane width="4" height="3" color="#1a0a40" opacity="0.95" roughness="1"></a-plane>
+        <a-text value="🦒 JIRAFA\n\nGiraffa camelopardalis\n\n• El animal terrestre más alto: 6 m\n• Su corazón pesa 11 kg\n• Duerme solo 30 min al día\n• Hábitat: Sabanas africanas\n• Estado: Vulnerable (UICN)" align="center" color="#ffcc44" width="3.6" position="0 0 0.05" wrap-count="30"></a-text>
+      </a-entity>
+      <a-text value="🦒 Jirafa" align="center" color="#ffcc44" width="3" position="0 0.3 2.5"></a-text>
+    </a-entity>
+
+    <!-- ===== MAP / GUIDE at entrance ===== -->
+    <a-entity position="0 1.8 8">
+      <a-plane width="4" height="3.5" color="#1a0a40" roughness="1"></a-plane>
+      <a-text value="MAPA DEL MUSEO\n\n← Izquierda     Derecha →\nLeón          Elefante\nTiburón       Mariposa\nÁguila        Cocodrilo\nDelfín        Jirafa\n\nMira un animal para\nver información\nUsa el joystick para moverte"
+        align="center" color="#ffd700" width="3.5" position="0 0 0.05" wrap-count="28"></a-text>
+    </a-entity>
+
+    <!-- ===== CAMERA + CONTROLS ===== -->
+    <a-entity id="rig" position="0 0 12" movement-controls="fly: false; speed: 0.15">
+      <a-entity id="camera" camera look-controls wasd-controls position="0 1.6 0">
+        <!-- Gaze cursor for VR -->
+        <a-cursor
+          fuse="true" fuse-timeout="1500"
+          geometry="primitive: ring; radiusInner: 0.02; radiusOuter: 0.03"
+          material="color: #ffd700; shader: flat"
+          animation__click="property: scale; startEvents: click; from: 0.1 0.1 0.1; to: 1 1 1; dur: 150"
+          animation__fusing="property: scale; startEvents: fusing; from: 1 1 1; to: 0.1 0.1 0.1; dur: 1500; easing: easeInCubic"
+          animation__unfuse="property: scale; startEvents: mouseleave; to: 1 1 1; dur: 150"
+          raycaster="objects: .clickable; far: 20">
+        </a-cursor>
+      </a-entity>
+    </a-entity>
+
+    <!-- Decorative floating particles (stars effect) -->
+    <a-entity position="0 8 -20">
+      <a-sphere radius="0.05" color="#ffd700" position="5 3 -5"
+        animation="property: position; from: 5 3 -5; to: 5 5 -5; dur: 3000; dir: alternate; loop: true"></a-sphere>
+      <a-sphere radius="0.04" color="#ff88ff" position="-6 2 -3"
+        animation="property: position; from: -6 2 -3; to: -6 4 -3; dur: 2500; dir: alternate; loop: true"></a-sphere>
+      <a-sphere radius="0.06" color="#44ddff" position="8 1 -8"
+        animation="property: position; from: 8 1 -8; to: 8 3 -8; dur: 3500; dir: alternate; loop: true"></a-sphere>
+      <a-sphere radius="0.04" color="#aaffaa" position="-3 4 -12"
+        animation="property: position; from: -3 4 -12; to: -3 6 -12; dur: 2800; dir: alternate; loop: true"></a-sphere>
+    </a-entity>
+
+  </a-scene>
+
+  <!-- Custom VR button (fallback) -->
+  <button id="vr-btn" style="display:none">Entrar en VR</button>
+
+  <script>
+    // Register component to handle info panel visibility with controller support
+    AFRAME.registerComponent('animal-interaction', {
+      init: function () {
+        const el = this.el;
+        const sceneEl = el.sceneEl;
+
+        // Make sure cursor events propagate from clickable children
+        el.addEventListener('mouseenter', function() {
+          el.setAttribute('scale', '1.05 1.05 1.05');
+        });
+        el.addEventListener('mouseleave', function() {
+          el.setAttribute('scale', '1 1 1');
+        });
+      }
+    });
+
+    // Add pulse animation to exhibit platforms
+    document.querySelectorAll('[id^="exhibit-"]').forEach(function(exhibit) {
+      const platform = exhibit.querySelector('a-cylinder');
+      if (platform) {
+        platform.setAttribute('animation', {
+          property: 'material.opacity',
+          from: 0.6, to: 1.0,
+          dur: 2000, dir: 'alternate', loop: true, easing: 'easeInOutSine'
+        });
+        platform.setAttribute('material', 'transparent: true; opacity: 0.8');
+      }
+    });
+  </script>
+
+</body>
+</html>
